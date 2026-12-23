@@ -45,7 +45,7 @@ FormSubmit requires the owner to confirm their email the first time:
 1. The survey currently sends to **`devsanbid@gmail.com`** (set in `assets/config.js`).
 2. After the **first real submission** from the live site, FormSubmit sends an email to that inbox titled something like *“Please activate your form”* with an **Activate Form** button/link.
 3. **Click that link once** (check spam/promotions if it is not in the inbox). After that, every response arrives as a clean table in your email.
-4. Until it is activated, people can still fill in the survey, but the site shows a friendly message with **Try again** and **Copy my answers** so nothing is lost.
+4. Until it is activated, people can still fill in the survey, but the site shows a calm message — *“The survey inbox is almost ready”* — with **Try sending again** and **Copy my answers**, so nothing is lost.
 
 You can trigger the activation email yourself by opening the live site, completing one test response and submitting it. It is fine to do this before sharing the link with classmates, family or respondents.
 

@@ -48,6 +48,7 @@
       done: false,
       submitting: false,
       submitError: false,
+      submitErrorKind: '',
       submission: null,
       honeypot: ''
     };
@@ -291,12 +292,20 @@
     return state.submitError ? t('survey.retry') : t('survey.submit');
   }
 
+  function submitErrorTitle() {
+    return state.submitErrorKind === 'activation' ? t('survey.error_title_activation') : t('survey.error_title');
+  }
+
+  function submitErrorBody() {
+    return state.submitErrorKind === 'activation' ? t('survey.error_body_activation') : t('survey.error_body');
+  }
+
   function submitErrorHTML() {
     return '<div class="submit-error" id="submit-error" role="alert"' + (state.submitError ? '' : ' hidden') + '>' +
       '<span class="submit-error-icon" aria-hidden="true">!</span>' +
       '<div class="submit-error-copy">' +
-        '<h4 id="submit-error-title" tabindex="-1">' + esc(t('survey.error_title')) + '</h4>' +
-        '<p>' + esc(t('survey.error_body')) + '</p>' +
+        '<h4 id="submit-error-title" tabindex="-1">' + esc(submitErrorTitle()) + '</h4>' +
+        '<p id="submit-error-body">' + esc(submitErrorBody()) + '</p>' +
         '<p class="submit-error-hint">' + esc(t('survey.backup_hint')) + '</p>' +
       '</div>' +
       '<button type="button" class="btn btn-outline btn-small" data-action="copy-answers"><span class="btn-label">' + esc(t('survey.copy_answers')) + '</span></button>' +
@@ -762,6 +771,10 @@
     const status = document.getElementById('form-status');
     if (box) box.hidden = !show;
     if (show && box) {
+      const titleEl = document.getElementById('submit-error-title');
+      const bodyEl = document.getElementById('submit-error-body');
+      if (titleEl) titleEl.textContent = submitErrorTitle();
+      if (bodyEl) bodyEl.textContent = submitErrorBody();
       // Bring the whole message into view; focusing the heading alone can leave
       // the copy off-screen on small displays.
       const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -789,12 +802,14 @@
     const payload = buildPayload();
     let ok = true;
     let failMessage = '';
+    let failKind = '';
 
     if (!state.honeypot) {
       try {
         await sendPayload(payload);
       } catch (err) {
         ok = false;
+        failKind = err && err.code === 'ACTIVATION' ? 'activation' : 'network';
         failMessage = err && err.name === 'AbortError' ? 'Request timed out' : String(err && err.message ? err.message : err);
       }
     }
@@ -802,6 +817,7 @@
     if (!ok) {
       state.submitting = false;
       state.submitError = true;
+      state.submitErrorKind = failKind;
       paintSubmitError(true);
       // Keep the draft so nothing is lost.
       saveDraft();
@@ -811,6 +827,7 @@
 
     state.submitting = false;
     state.submitError = false;
+    state.submitErrorKind = '';
     state.done = true;
     const clean = {};
     Object.keys(payload).forEach(function (key) {
@@ -850,7 +867,15 @@
     let data;
     try { data = await res.json(); } catch (err) { throw new Error('Unexpected response from the form service'); }
     const success = data && (data.success === true || String(data.success).toLowerCase() === 'true');
-    if (!success) throw new Error(data && data.message ? data.message : 'The form service rejected the submission');
+    if (!success) {
+      const msg = data && data.message ? String(data.message) : '';
+      const err = new Error(msg || 'The form service rejected the submission');
+      // FormSubmit answers "This form needs Activation…" until the owner clicks
+      // the one-time link in their inbox. That is not a network problem, so the
+      // UI shows a calmer, more accurate message for it.
+      if (/activat/i.test(msg)) err.code = 'ACTIVATION';
+      throw err;
+    }
     return data;
   }
 

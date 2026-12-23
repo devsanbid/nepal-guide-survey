@@ -144,6 +144,11 @@
       en: 'Please check your internet connection and try again. Your answers are still saved on this device.',
       ne: 'कृपया इन्टरनेट जडान जाँचेर फेरि प्रयास गर्नुहोस्। तपाईंका जवाफ अझै यही उपकरणमा सुरक्षित छन्।'
     },
+    'survey.error_title_activation': { en: 'The survey inbox is almost ready', ne: 'सर्वेक्षणको इनबक्स प्रायः तयार भयो' },
+    'survey.error_body_activation': {
+      en: 'The project inbox is waiting for a one-time activation, so your answers were not delivered yet. Please try again in a few minutes — everything is still saved on this device.',
+      ne: 'परियोजनाको इमेल इनबक्स एक पटक सक्रिय हुन बाँकी छ, त्यसैले तपाईंका जवाफ अझै पुगेका छैनन्। कृपया केही मिनेटमा फेरि प्रयास गर्नुहोस् — सबै जवाफ यही उपकरणमा सुरक्षित छन्।'
+    },
     'survey.retry': { en: 'Try sending again', ne: 'फेरि पठाउने प्रयास गर्नुहोस्' },
     'survey.copy_answers': { en: 'Copy my answers', ne: 'मेरा जवाफ कपी गर्नुहोस्' },
     'survey.backup_hint': {
